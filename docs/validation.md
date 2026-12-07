@@ -93,6 +93,29 @@ and the REST proposal passed 206/206 schema fixtures. The ordinary test run
 `deploy/render.py --check` passed unchanged. Linux loop-device,
 sanity-container and image checks were not repeated for this follow-up.
 
+## Review follow-up on 2026-12-07
+
+The backend and hypervisor sources were compared again. The backend still
+implements none of the `clever-csi-v1` endpoints and has no attachment route,
+and the hot-plug primitive is unchanged, so the driver did not change.
+`docs/operations.md` was corrected on one point and completed on another. Since
+the hypervisor release of 2026-11-24, a hard reboot is also refused when the
+monitor does not answer within 2 s; the page had said that the check was then
+skipped. The page now also asks for kernel injection on CSI-eligible nodes: a
+guest booting from its own disk may try to boot a hot-plugged volume after a
+reboot, because the hypervisor gives the system disk a boot priority only when
+volumes are already plugged at boot. A CKE node of a test cluster, inspected
+through a node debug pod, booted an injected kernel (`root=/dev/vda1`, no
+kernel in `/boot`) from a virtio-blk system disk, and carried no virtio-scsi
+controller, so it was not booted with the volume controllers. No volume was
+attached and no reboot was tried on that cluster. The v1 contract now also
+writes the backend's existing cluster routes with `{ownerId}` and
+`{kubernetesId}`. In the REST proposal, the cluster path
+parameter is renamed `kubernetesId`, the name of the backend's existing cluster
+routes, and the error envelope is recorded as still to be confirmed with the
+platform. Both OpenAPI documents validated and the REST proposal passed 206/206
+schema fixtures.
+
 ## Proposed REST contract
 
 Run `python3 -m pip install -r deploy/requirements.txt` followed by

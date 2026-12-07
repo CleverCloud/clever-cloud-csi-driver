@@ -160,9 +160,22 @@ can become eligible. See the [backend contract](backend-api-v1.md).
   checking before installation. Check the effective build configuration and
   boot the selected image in a test guest before rollout. The package alone
   does not change the kernel selected by the platform for a node generation, and a
-  hypervisor with kernel injection disabled (its
-  `disable_kernel_injection` setting) ignores that selection: its guest images must
-  then carry their own kernel with the symbols above.
+  hypervisor with kernel injection disabled (its `disable_kernel_injection`
+  setting) ignores that selection: its guests boot the kernel of their own
+  image, which then needs the symbols above, and they must stay out of the CSI
+  pool for now (next item).
+- Keep kernel injection for CSI-eligible nodes. An injected kernel is started
+  directly by QEMU with `root=/dev/vda1`, whatever disks the VM carries; a CKE
+  node inspected on 2026-12-07 boots that way. A guest that boots from its own
+  disk instead, because the hypervisor disables kernel injection or the platform
+  selects no kernel for it, is exposed to an unverified boot-order risk. The
+  hypervisor gives the system disk a boot priority only when volumes are
+  already plugged at boot. A VM that boots with empty volume controllers and
+  gets volumes hot-plugged later has no boot order, so a guest reboot may make
+  the BIOS try a hot-plugged volume disk before the system disk. Keep such
+  guests out of the `clever-cloud.com/csi: qemu` pool until the hypervisor
+  gives the system disk a boot priority on every VM that boots with the volume
+  controllers.
 - Enable volume hot-plug on every hypervisor hosting CSI-eligible nodes before
   those nodes boot: hypervisor `hotplug_volumes.enabled: true`, on a QEMU whose
   `virtio-scsi-pci` supports `iothread-vq-mapping` (QEMU 10 or later; with an
@@ -178,12 +191,18 @@ can become eligible. See the [backend contract](backend-api-v1.md).
   that driver once, when it starts: a failed probe leaves RBD disabled, and
   every RBD attachment refused, until the agent restarts.
   The hypervisor refuses a hard reboot of a VM whose hot-plugged volumes it can
-  still list over QMP and reports the refusal only in the hypervisor logs; when
-  the monitor does not answer within 2 s the check is skipped and the reboot
-  rebuilds QEMU without the volumes. Detach, and let the backend clear its attachment
-  records, before any forced reboot, and treat a node hard-rebooted while
-  volumes were attached as a new incarnation. The hypervisor caps hot-plugged
-  volumes per VM (`hotplug_volumes.max_per_vm`, default and maximum 2048); the
+  still list over QMP. Since its release of 2026-11-24 it also refuses the
+  reboot when the monitor does not answer within 2 s, because it can no longer
+  tell whether volumes are plugged. Either refusal is reported only in the
+  hypervisor logs: the caller of the reboot instruction gets no error. Detach,
+  and let the backend clear its attachment records, before any reboot, stop or
+  delete. A detach gives the monitor more time than the reboot check; when the
+  monitor does not answer a detach either, the VM can only be stopped or
+  deleted with its volumes still attached. Treat a node stopped, deleted or
+  replaced while volumes were attached as a new incarnation, and let the backend
+  reconcile or fence the attachment records it still holds for the old one.
+  The hypervisor caps hot-plugged volumes per VM (`hotplug_volumes.max_per_vm`,
+  default and maximum 2048); the
   node plugin reports that cap through `--max-volumes-per-node` (chart value
   `node.maxVolumesPerNode`, default 2048, 1 to 2048), which must match the
   lowest cap configured on the cluster's hypervisors. Do not copy a

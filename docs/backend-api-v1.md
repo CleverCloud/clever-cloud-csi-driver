@@ -16,7 +16,7 @@ wire interface is the vendored CSI v1.12.0 protocol in `proto/csi.proto`.
 ## Ownership and existing conventions
 
 Existing backend Kubernetes endpoints use
-`/v4/kubernetes/organisations/{owner_id}/clusters/{cluster_id}`
+`/v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}`
 (served by the backend's Kubernetes API handlers, including the existing
 `.../csi/ceph` endpoint). Existing storage management uses tenant-scoped
 `/v4/tenants/{tenant_id}/...` endpoints, and compute lists VMs under

@@ -16,8 +16,13 @@ client and backend are implemented. CSI remains the vendored v1.12.0 protocol.
 The API is a cluster-scoped facade under:
 
 ```text
-/v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi
+/v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi
 ```
+
+The cluster path parameter is named `kubernetesId`, as on the backend's
+existing cluster routes. It carries the same `kubernetes_` identifier as the
+`clusterId` member of response bodies and the chart's `controller.clusterId`
+value.
 
 The backend authorizes the owner and cluster, resolves storage identities, and routes
 attachment work to the compute service and the hypervisor. It remains the authority for adoption,
@@ -391,7 +396,15 @@ path-validation errors, a message form (`id`, `type`, `message`) when
 authentication, a shared access check or the owner check refuses the request
 (including a 400 for a malformed owner), and no body on some 404 and 500
 responses. Errors raised before the CSI handler may therefore keep those
-existing forms and require status-based handling. Unknown future
+existing forms and require status-based handling. The envelope remains to be
+confirmed with the platform. The backend's organisation-scoped Kubernetes
+product route, added on 2026-12-02, publishes `ErrorResponseBody`, alongside a
+message form, for its 400, 404 and 500 responses: it has the same four members
+as `HTTPErrorBody`, a narrower context and an optional `reason` in field
+errors. The backend's proposed tenant storage volume routes answer yet another
+envelope (`code`, `context`, `error`, `requestId`). The driver reads only the
+HTTP status and `code`, so the envelope chosen does not change its behaviour,
+provided the backend keeps the catalogue's code spelling. Unknown future
 codes never imply success. HTTP 401/403 retain their authentication/authorization
 meaning. A known code with an incompatible HTTP status is `DATA_LOSS`, not a
 negative successful validation or empty list. Do not forward human server

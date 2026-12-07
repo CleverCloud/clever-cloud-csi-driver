@@ -20,10 +20,10 @@ tags:
 x-contract-status: PROPOSED_NOT_IMPLEMENTED
 x-current-driver-protocol: {name: clever-csi-v1, baselineCommit: 339e7f0}
 paths:
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/capabilities:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/capabilities:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     get:
       operationId: getKubernetesCsiCapabilities
       tags: [Kubernetes]
@@ -60,10 +60,10 @@ paths:
         '503': {$ref: '#/components/responses/HandlerError'}
         '504': {$ref: '#/components/responses/HandlerError'}
         default: {$ref: '#/components/responses/HandlerError'}
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/volumes:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/volumes:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     get:
       operationId: listKubernetesVolumes
       tags: [Kubernetes]
@@ -169,10 +169,10 @@ paths:
         content:
           application/json:
             schema: {$ref: '#/components/schemas/KubernetesVolumeEnsure'}
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/volumes/{volumeId}:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/volumes/{volumeId}:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     - {$ref: '#/components/parameters/VolumeId'}
     get:
       operationId: getKubernetesVolume
@@ -248,10 +248,10 @@ paths:
         '504': {$ref: '#/components/responses/HandlerError'}
         default: {$ref: '#/components/responses/HandlerError'}
       x-required-feature: VOLUME_DELETE
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/volumes/{volumeId}/resolve:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/volumes/{volumeId}/resolve:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     - {$ref: '#/components/parameters/VolumeId'}
     post:
       operationId: resolveKubernetesVolume
@@ -295,10 +295,10 @@ paths:
         content:
           application/json:
             schema: {$ref: '#/components/schemas/KubernetesVolumeResolve'}
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/volumes/{volumeId}/expand:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/volumes/{volumeId}/expand:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     - {$ref: '#/components/parameters/VolumeId'}
     post:
       operationId: expandKubernetesVolume
@@ -348,10 +348,10 @@ paths:
         content:
           application/json:
             schema: {$ref: '#/components/schemas/KubernetesVolumeExpand'}
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/volumes/{volumeId}/attachments:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/volumes/{volumeId}/attachments:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     - {$ref: '#/components/parameters/VolumeId'}
     get:
       operationId: listKubernetesVolumeAttachments
@@ -507,10 +507,10 @@ paths:
         '504': {$ref: '#/components/responses/HandlerError'}
         default: {$ref: '#/components/responses/HandlerError'}
       x-required-feature: ATTACHMENT_DELETE
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/volumes/{volumeId}/attachments/{nodeId}:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/volumes/{volumeId}/attachments/{nodeId}:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     - {$ref: '#/components/parameters/VolumeId'}
     - {$ref: '#/components/parameters/NodeId'}
     get:
@@ -589,10 +589,10 @@ paths:
         '504': {$ref: '#/components/responses/HandlerError'}
         default: {$ref: '#/components/responses/HandlerError'}
       x-required-feature: ATTACHMENT_DELETE
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/snapshots:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/snapshots:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     get:
       operationId: listKubernetesSnapshots
       tags: [Kubernetes]
@@ -700,10 +700,10 @@ paths:
         content:
           application/json:
             schema: {$ref: '#/components/schemas/KubernetesSnapshotEnsure'}
-  /v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi/snapshots/{snapshotId}:
+  /v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi/snapshots/{snapshotId}:
     parameters:
     - {$ref: '#/components/parameters/OwnerId'}
-    - {$ref: '#/components/parameters/ClusterId'}
+    - {$ref: '#/components/parameters/KubernetesId'}
     - {$ref: '#/components/parameters/SnapshotId'}
     get:
       operationId: getKubernetesSnapshot
@@ -809,12 +809,13 @@ components:
         backend's shared organization access check, which OAuth1 membership goes through, have a tenant_
         spelling resolved to the stored owner. Do not introduce a narrower client regex.
       schema: {type: string}
-    ClusterId:
-      name: clusterId
+    KubernetesId:
+      name: kubernetesId
       in: path
       required: true
       description: Existing backend kubernetes_<ULID|UUID> identifier, refined by ClusterPath; malformed values
-        fail before the handler.
+        fail before the handler. Named kubernetesId, as on the backend's existing cluster routes;
+        same value as the clusterId member of response bodies.
       schema: {type: string}
     VolumeId:
       name: volumeId

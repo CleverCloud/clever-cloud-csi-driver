@@ -116,6 +116,36 @@ routes, and the error envelope is recorded as still to be confirmed with the
 platform. Both OpenAPI documents validated and the REST proposal passed 206/206
 schema fixtures.
 
+## Review follow-up on 2026-12-17
+
+The backend and hypervisor sources were compared again. The backend now has
+compute routes that attach a volume to a running VM and detach it, but only
+platform operators may call them; it still implements none of the
+`clever-csi-v1` endpoints, and the hypervisor's hot-plug transport is
+unchanged, so the driver did not change. The backend now serves its Kubernetes
+cluster routes a second time on versionless paths,
+`/tenants/{id}/kubernetes/clusters/{kubernetesId}`, which answer the error body
+`ApiErrorBody` (`code`, `context`, `error`, `requestId`). The REST proposal now
+targets that surface:
+
+- the facade moved to `/tenants/{id}/kubernetes/clusters/{kubernetesId}/csi`,
+  with the tenant parameter and the identifier patterns those routes publish,
+  and the `Bearer` security scheme they declare;
+- every error, before or in the handler, answers `ApiErrorBody`, copied from
+  the backend's published document. The PascalCase contexts, `HTTPErrorBody`
+  and the legacy error forms were removed;
+- the codes follow the backend's grammar: `clever.kubernetes.csi.<reason>` for
+  the CSI codes, and the backend's generic codes where they exist
+  (`clever.core.not-found`, mapped by its `kind`, `bad-request`,
+  `validation-failed`, `unsupported-media-type`, `payload-too-large`,
+  `too-many-requests`, `service-unavailable`);
+- each CSI code carries a closed context (field, resource or operation) that
+  never holds a rejected value, and operations with a body declare the 415 and
+  422 those routes answer.
+
+The v1 document and the driver keep the `/v4` routes. Both OpenAPI documents
+validated and the REST proposal passed 210/210 schema fixtures.
+
 ## Proposed REST contract
 
 Run `python3 -m pip install -r deploy/requirements.txt` followed by

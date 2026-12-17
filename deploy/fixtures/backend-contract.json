@@ -1040,12 +1040,10 @@
       "readyToUse": true,
       "provenance": "NATIVE",
       "failureCause": {
-        "apiRequestId": "request_test",
-        "code": "clever.kubernetes.snapshot-failed",
-        "context": {
-          "type": "Empty"
-        },
-        "error": "Sanitized failure"
+        "code": "clever.kubernetes.csi.snapshot-failed",
+        "context": {},
+        "error": "Sanitized failure",
+        "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
       }
     },
     "valid": false
@@ -1081,12 +1079,10 @@
       "readyToUse": true,
       "provenance": "NATIVE",
       "failureCause": {
-        "apiRequestId": "request_test",
-        "code": "clever.kubernetes.snapshot-failed",
-        "context": {
-          "type": "Empty"
-        },
-        "error": "Sanitized failure"
+        "code": "clever.kubernetes.csi.snapshot-failed",
+        "context": {},
+        "error": "Sanitized failure",
+        "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
       }
     },
     "valid": false
@@ -1122,12 +1118,10 @@
       "readyToUse": false,
       "provenance": "NATIVE",
       "failureCause": {
-        "apiRequestId": "request_test",
-        "code": "clever.kubernetes.snapshot-failed",
-        "context": {
-          "type": "Empty"
-        },
-        "error": "Sanitized failure"
+        "code": "clever.kubernetes.csi.snapshot-failed",
+        "context": {},
+        "error": "Sanitized failure",
+        "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
       }
     },
     "valid": false
@@ -1340,12 +1334,10 @@
       "readyToUse": false,
       "provenance": "NATIVE",
       "failureCause": {
-        "apiRequestId": "request_test",
-        "code": "clever.kubernetes.snapshot-failed",
-        "context": {
-          "type": "Empty"
-        },
-        "error": "Sanitized failure"
+        "code": "clever.kubernetes.csi.snapshot-failed",
+        "context": {},
+        "error": "Sanitized failure",
+        "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
       }
     },
     "valid": true
@@ -1364,12 +1356,10 @@
       "readyToUse": false,
       "provenance": "NATIVE",
       "failureCause": {
-        "apiRequestId": "request_test",
-        "code": "clever.kubernetes.snapshot-failed",
-        "context": {
-          "type": "Empty"
-        },
-        "error": "Sanitized failure"
+        "code": "clever.kubernetes.csi.snapshot-failed",
+        "context": {},
+        "error": "Sanitized failure",
+        "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
       }
     },
     "valid": false
@@ -2104,259 +2094,194 @@
     "valid": false
   },
   {
-    "label": "shared error unknown code extensible",
-    "schema": "HTTPErrorBody",
+    "label": "error body unknown code extensible",
+    "schema": "ApiErrorBody",
     "value": {
-      "apiRequestId": "request_test",
       "code": "clever.future.error",
-      "context": {
-        "type": "Empty"
-      },
-      "error": "Sanitized failure"
+      "context": {},
+      "error": "Sanitized failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": true
   },
   {
-    "label": "shared error context former snake_case tag rejected",
-    "schema": "HTTPErrorBody",
+    "label": "error body resource context",
+    "schema": "ApiErrorBody",
     "value": {
-      "apiRequestId": "request_test",
+      "code": "clever.core.not-found",
+      "context": {
+        "kind": "volume",
+        "name": "pvc-1"
+      },
+      "error": "Sanitized failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
+    },
+    "valid": true
+  },
+  {
+    "label": "error body context fixed by the code, open in the envelope",
+    "schema": "ApiErrorBody",
+    "value": {
       "code": "clever.future.error",
       "context": {
-        "type": "empty"
+        "anything": 1
       },
-      "error": "Sanitized failure"
+      "error": "Sanitized failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
+    },
+    "valid": true
+  },
+  {
+    "label": "error body context null rejected",
+    "schema": "ApiErrorBody",
+    "value": {
+      "code": "clever.future.error",
+      "context": null,
+      "error": "Sanitized failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": false
   },
   {
-    "label": "shared error context path matches no operation",
-    "schema": "HTTPErrorBody",
+    "label": "error body context array rejected",
+    "schema": "ApiErrorBody",
     "value": {
-      "apiRequestId": "request_test",
       "code": "clever.future.error",
-      "context": {
-        "type": "EmptyContext"
-      },
-      "error": "Sanitized failure"
-    },
-    "valid": true
-  },
-  {
-    "label": "shared error field context",
-    "schema": "HTTPErrorBody",
-    "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "Field",
-        "name": "capacityBytes",
-        "error": {
-          "value": "0",
-          "reason": null
-        }
-      },
-      "error": "Sanitized failure"
-    },
-    "valid": true
-  },
-  {
-    "label": "shared error field context former code/error members rejected",
-    "schema": "HTTPErrorBody",
-    "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "Field",
-        "name": "capacityBytes",
-        "error": {
-          "code": "out-of-range",
-          "error": "too small"
-        }
-      },
-      "error": "Sanitized failure"
+      "context": [],
+      "error": "Sanitized failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": false
   },
   {
-    "label": "shared error field context requires value member",
-    "schema": "HTTPErrorBody",
+    "label": "error body requires requestId",
+    "schema": "ApiErrorBody",
     "value": {
-      "apiRequestId": "request_test",
       "code": "clever.future.error",
-      "context": {
-        "type": "Field",
-        "name": "capacityBytes",
-        "error": {
-          "reason": null
-        }
-      },
-      "error": "Sanitized failure"
+      "context": {},
+      "error": "x"
     },
     "valid": false
   },
   {
-    "label": "shared error field context requires reason member",
-    "schema": "HTTPErrorBody",
+    "label": "error body former apiRequestId member does not replace requestId",
+    "schema": "ApiErrorBody",
     "value": {
       "apiRequestId": "request_test",
       "code": "clever.future.error",
-      "context": {
-        "type": "Field",
-        "name": "capacityBytes",
-        "error": {
-          "value": "0"
-        }
-      },
-      "error": "Sanitized failure"
+      "context": {},
+      "error": "x"
     },
     "valid": false
   },
   {
-    "label": "shared error field context empty value",
-    "schema": "HTTPErrorBody",
+    "label": "error body requires code",
+    "schema": "ApiErrorBody",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "Field",
-        "name": "parameters",
-        "error": {
-          "value": "",
-          "reason": null
-        }
-      },
-      "error": "Sanitized failure"
-    },
-    "valid": true
-  },
-  {
-    "label": "shared error operation context null name",
-    "schema": "HTTPErrorBody",
-    "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "Operation",
-        "operation": "ATTACHMENT_ENSURE",
-        "kind": "operation",
-        "name": null
-      },
-      "error": "Sanitized failure"
-    },
-    "valid": true
-  },
-  {
-    "label": "shared error operation context requires name member",
-    "schema": "HTTPErrorBody",
-    "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "Operation",
-        "operation": "ATTACHMENT_ENSURE",
-        "kind": "operation"
-      },
-      "error": "Sanitized failure"
+      "context": {},
+      "error": "x",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": false
   },
   {
-    "label": "shared error gateway context",
-    "schema": "HTTPErrorBody",
-    "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "GatewayError",
-        "originalStatus": 502,
-        "originalBody": "upstream response"
-      },
-      "error": "Sanitized failure"
-    },
+    "label": "empty context",
+    "schema": "KubernetesCsiEmptyContext",
+    "value": {},
     "valid": true
   },
   {
-    "label": "shared error gateway context former member names rejected",
-    "schema": "HTTPErrorBody",
+    "label": "empty context with a member rejected",
+    "schema": "KubernetesCsiEmptyContext",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "GatewayError",
-        "original_status": 502,
-        "original_body": "upstream response"
-      },
-      "error": "Sanitized failure"
+      "type": "Empty"
     },
     "valid": false
   },
   {
-    "label": "shared error multiple fields context",
-    "schema": "HTTPErrorBody",
+    "label": "field context names the member",
+    "schema": "KubernetesCsiFieldContext",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "MultipleFields",
-        "fields": {
-          "capacityBytes": {
-            "value": "0",
-            "reason": "too small"
-          }
-        }
-      },
-      "error": "Sanitized failure"
+      "field": "/parameters/csi.storage.k8s.io~1fstype"
     },
     "valid": true
   },
   {
-    "label": "shared error query parameter context",
-    "schema": "HTTPErrorBody",
+    "label": "field context never carries the value",
+    "schema": "KubernetesCsiFieldContext",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "OVDErrorFieldContext",
-        "fieldName": "limit",
-        "fieldValue": "x"
-      },
-      "error": "Sanitized failure"
+      "field": "/capacityRange/requiredBytes",
+      "value": "0"
+    },
+    "valid": false
+  },
+  {
+    "label": "field context former PascalCase form rejected",
+    "schema": "KubernetesCsiFieldContext",
+    "value": {
+      "type": "Field",
+      "name": "capacityBytes",
+      "error": {
+        "value": "",
+        "reason": null
+      }
+    },
+    "valid": false
+  },
+  {
+    "label": "resource context",
+    "schema": "KubernetesCsiResourceContext",
+    "value": {
+      "kind": "attachment",
+      "name": "vm-incarnation-1"
     },
     "valid": true
   },
   {
-    "label": "shared error input context",
-    "schema": "HTTPErrorBody",
+    "label": "resource context requires name",
+    "schema": "KubernetesCsiResourceContext",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "Input",
-        "names": [
-          "capacityBytes"
-        ]
-      },
-      "error": "Sanitized failure"
+      "kind": "cluster"
+    },
+    "valid": false
+  },
+  {
+    "label": "operation context with intent",
+    "schema": "KubernetesCsiOperationContext",
+    "value": {
+      "operation": "ATTACHMENT_ENSURE",
+      "operationId": "kubernetes_operation_01ARZ3NDEKTSV4RRFFQ69G5FAV"
     },
     "valid": true
   },
   {
-    "label": "shared error selector context",
-    "schema": "HTTPErrorBody",
+    "label": "operation context without intent",
+    "schema": "KubernetesCsiOperationContext",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.future.error",
-      "context": {
-        "type": "Selector",
-        "path": [
-          "source",
-          "id"
-        ]
-      },
-      "error": "Sanitized failure"
+      "operation": "SNAPSHOT_ENSURE",
+      "operationId": null
     },
     "valid": true
+  },
+  {
+    "label": "operation context requires operationId member",
+    "schema": "KubernetesCsiOperationContext",
+    "value": {
+      "operation": "SNAPSHOT_ENSURE"
+    },
+    "valid": false
+  },
+  {
+    "label": "published catalogue includes generic not-found",
+    "schema": "KubernetesCsiErrorCode",
+    "value": "clever.core.not-found",
+    "valid": true
+  },
+  {
+    "label": "former module-level code rejected",
+    "schema": "KubernetesCsiErrorCode",
+    "value": "clever.kubernetes.volume-not-found",
+    "valid": false
   },
   {
     "label": "published catalogue closed",
@@ -2368,12 +2293,10 @@
     "label": "public failure valid",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
-      "context": {
-        "type": "Empty"
-      },
-      "error": "public failure"
+      "code": "clever.kubernetes.csi.snapshot-failed",
+      "context": {},
+      "error": "public failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": true
   },
@@ -2381,12 +2304,10 @@
     "label": "public failure ASCII boundary",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
-      "context": {
-        "type": "Empty"
-      },
-      "error": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "code": "clever.kubernetes.csi.snapshot-failed",
+      "context": {},
+      "error": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": true
   },
@@ -2394,12 +2315,10 @@
     "label": "public failure message too long",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
-      "context": {
-        "type": "Empty"
-      },
-      "error": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "code": "clever.kubernetes.csi.snapshot-failed",
+      "context": {},
+      "error": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": false
   },
@@ -2407,12 +2326,10 @@
     "label": "public failure UTF8 boundary",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
-      "context": {
-        "type": "Empty"
-      },
-      "error": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      "code": "clever.kubernetes.csi.snapshot-failed",
+      "context": {},
+      "error": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": true
   },
@@ -2420,12 +2337,10 @@
     "label": "public failure UTF8 bytes too long",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
-      "context": {
-        "type": "Empty"
-      },
-      "error": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      "code": "clever.kubernetes.csi.snapshot-failed",
+      "context": {},
+      "error": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": false
   },
@@ -2433,14 +2348,13 @@
     "label": "public failure no raw gateway body",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
+      "code": "clever.kubernetes.csi.snapshot-failed",
       "context": {
-        "type": "GatewayError",
         "originalStatus": 502,
         "originalBody": "private upstream response"
       },
-      "error": "public failure"
+      "error": "public failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": false
   },
@@ -2448,14 +2362,13 @@
     "label": "public failure total serialized bytes",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
+      "code": "clever.kubernetes.csi.snapshot-failed",
       "context": {
-        "type": "Resource",
         "kind": "volume",
         "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
-      "error": "public failure"
+      "error": "public failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": false
   },
@@ -2463,14 +2376,13 @@
     "label": "public failure public resource reference",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
+      "code": "clever.kubernetes.csi.snapshot-failed",
       "context": {
-        "type": "Resource",
         "kind": "volume",
         "name": "volume_1"
       },
-      "error": "public failure"
+      "error": "public failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": true
   },
@@ -2478,15 +2390,13 @@
     "label": "public failure operation reference",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.snapshot-failed",
+      "code": "clever.kubernetes.csi.snapshot-failed",
       "context": {
-        "type": "Operation",
         "operation": "ATTACHMENT_ENSURE",
-        "kind": "operation",
-        "name": "kubernetes_operation_01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        "operationId": "kubernetes_operation_01ARZ3NDEKTSV4RRFFQ69G5FAV"
       },
-      "error": "public failure"
+      "error": "public failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": true
   },
@@ -2494,17 +2404,12 @@
     "label": "public failure field reference",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.capacity-out-of-range",
+      "code": "clever.kubernetes.csi.capacity-out-of-range",
       "context": {
-        "type": "Field",
-        "name": "requiredBytes",
-        "error": {
-          "value": "",
-          "reason": null
-        }
+        "field": "requiredBytes"
       },
-      "error": "public failure"
+      "error": "public failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": true
   },
@@ -2512,17 +2417,13 @@
     "label": "public failure field value not retained",
     "schema": "KubernetesCsiFailure",
     "value": {
-      "apiRequestId": "request_test",
-      "code": "clever.kubernetes.capacity-out-of-range",
+      "code": "clever.kubernetes.csi.capacity-out-of-range",
       "context": {
-        "type": "Field",
-        "name": "requiredBytes",
-        "error": {
-          "value": "1073741824",
-          "reason": null
-        }
+        "field": "requiredBytes",
+        "value": "1073741824"
       },
-      "error": "public failure"
+      "error": "public failure",
+      "requestId": "4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7"
     },
     "valid": false
   },

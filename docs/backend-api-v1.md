@@ -21,7 +21,11 @@ Existing backend Kubernetes endpoints use
 `.../csi/ceph` endpoint). Existing storage management uses tenant-scoped
 `/v4/tenants/{tenant_id}/...` endpoints, and compute lists VMs under
 `/v4/compute/virtual-machines`. Those existing endpoints do not implement the
-idempotent CSI image/attachment operations below.
+idempotent CSI image/attachment operations below. The backend also serves its
+cluster routes on versionless paths,
+`/tenants/{id}/kubernetes/clusters/{kubernetesId}`; the
+[REST proposal](backend-api.md) targets those, while this v1 contract keeps
+`/v4`.
 
 The proposed cluster-scoped facade is:
 

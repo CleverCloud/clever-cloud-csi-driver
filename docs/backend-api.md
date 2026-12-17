@@ -16,16 +16,19 @@ client and backend are implemented. CSI remains the vendored v1.12.0 protocol.
 The API is a cluster-scoped facade under:
 
 ```text
-/v4/kubernetes/organisations/{ownerId}/clusters/{kubernetesId}/csi
+/tenants/{id}/kubernetes/clusters/{kubernetesId}/csi
 ```
 
-The cluster path parameter is named `kubernetesId`, as on the backend's
-existing cluster routes. It carries the same `kubernetes_` identifier as the
-`clusterId` member of response bodies and the chart's `controller.clusterId`
-value.
+It sits on the backend's versionless surface, beside the Kubernetes cluster
+routes published there by 2026-12-17, not under `/v4`. `{id}`
+is the tenant: `tenant_<uuid>`, or the `orga_<uuid>` or `user_<uuid>` owner it
+was converted from. Any other shape is a 400 before the handler. The cluster
+path parameter is named `kubernetesId`, as on the backend's cluster routes.
+It carries the same `kubernetes_` identifier as the `clusterId` member of
+response bodies and the chart's `controller.clusterId` value.
 
-The backend authorizes the owner and cluster, resolves storage identities, and routes
-attachment work to the compute service and the hypervisor. It remains the authority for adoption,
+The backend authorizes the tenant and cluster, resolves storage identities, and
+routes attachment work to the compute service and the hypervisor. It remains the authority for adoption,
 billing, RBD journals, VM incarnations and fencing. The driver receives neither
 Ceph credentials nor direct hypervisor access. Caller-supplied pool, namespace,
 Ceph `clusterID`, node labels and `volumeContext` are hints, never authority.
@@ -55,9 +58,10 @@ explicit backend step of attachment on the new path.
 - Production requires HTTPS with certificate verification and no redirects.
   Tokens and CSI Secret values never enter resource records or node context.
 
-Authentication/path middleware can emit its existing error format before the
-handler runs. Clients retain status-based handling for those responses; OpenAPI
-response declarations do not change middleware behavior.
+On the versionless surface, authentication, tenant and path checks and body
+decoding answer the same error body as the handler (see "Version,
+capabilities and errors"). A body member the schema does not list is a 422
+before the handler, and a body without a JSON `Content-Type` a 415.
 
 ## Identity and compatibility
 
@@ -126,8 +130,8 @@ point-in-time cut; processing readiness is a separate state.
 
 JSON uses camelCase, uppercase business enums and RFC 3339 UTC timestamps
 preserving nanoseconds. CSI maps `parameters` and `volumeContext` retain original
-keys. Error contexts follow the `HTTPErrorBody` the backend publishes:
-PascalCase `type` discriminators and camelCase members (see "Version,
+keys. Error contexts are objects whose members the error code fixes, as in
+the `ApiErrorBody` of the backend's versionless routes (see "Version,
 capabilities and errors").
 
 ## Idempotence, operations and deletion
@@ -158,8 +162,9 @@ an old attach worker from subsequently restoring a writer.
 
 Mutations accept `Prefer: wait=<seconds>` and return `Preference-Applied`.
 Proposed default/max wait values are 30/110 seconds, **subject to HTTP-front
-validation**. If still running, return `409 clever.kubernetes.operation-in-progress`,
-`Retry-After` and structured operation context. These endpoints never emit 202.
+validation**. If still running, return
+`409 clever.kubernetes.csi.operation-in-progress`, `Retry-After` and structured
+operation context. These endpoints never emit 202.
 The driver budgets waiting within both the remaining gRPC deadline and HTTP
 timeout, reserving a bounded proportional response margin. A short deadline
 must not acquire an extra fixed ten seconds of work. `Retry-After` does not
@@ -167,7 +172,8 @@ justify blind mutation retries inside an existing CSI call.
 
 The front must tolerate maximum wait plus response overhead. Bound server
 waiters and concurrent intents too. `X-Request-Id` is only bounded correlation
-metadata; the backend retains its separately generated `apiRequestId`.
+metadata; the backend returns its separately generated `requestId` in error
+bodies.
 
 Every DELETE requires **200 with a validated outcome**:
 
@@ -332,8 +338,9 @@ to ListSnapshots after receiving a handle. Test dynamic and preprovisioned paths
 Lists use `cursor`, `limit` and `{items, nextCursor}`. Opaque cursors are bound to
 scope/filters and emitted as at most 128 ASCII bytes; accepted cursors may reach
 2048 bytes for compatibility, subject to published limits. Invalid cursors map
-to CSI `ABORTED`. No matches produce an empty page. Only targeted
-`snapshot-not-found` becomes an empty CSI list, never an absent route or cluster.
+to CSI `ABORTED`. No matches produce an empty page. Only a targeted
+`clever.core.not-found` of kind `snapshot` becomes an empty CSI list, never an
+absent route or cluster.
 
 Positive CSI `max_entries` caps page size; zero selects backend defaults. A page
 may be shorter and still have a continuation. Enforce the **serialized response
@@ -346,8 +353,11 @@ may affect subsequent pages; do not claim global snapshot isolation.
 The driver always pins `Clever-API-Version: 2026-10-13`. Absence may mean latest
 for other clients, but not for a deployed CSI controller. The backend selects supported
 semantics and echoes the effective revision, never silently substitutes an
-incompatible latest shape. Retain the backend's `/v4` prefix without an extra CSI version
-segment. Version dispatch needs integration in these handlers; it is not automatic.
+incompatible latest shape. The path carries no version: neither `/v4` nor a CSI
+version segment. `Clever-API-Version` is the header the backend's versionless
+routes already read, each operation answering the behaviour in force on the
+date sent. Version dispatch needs integration in these handlers; it is not
+automatic.
 
 Capabilities publish effective `contractVersion`, `minContractVersion`,
 `formatPolicy`, `features.core`, `features.optional` and limits. Core covers
@@ -374,41 +384,35 @@ limits for replicas and rolling upgrades; 429 must not extend old healthy state
 indefinitely. Readiness remains distinct from process liveness.
 
 The complete machine-code catalogue is `x-csi-error-codes` in OpenAPI. Each
-handler code has one HTTP status, a default CSI mapping and any RPC-specific
-exception. Codes use `clever.kubernetes.*`. CSI handler errors use the
-`HTTPErrorBody` envelope the backend publishes (`apiRequestId`, `code`,
-`context`, `error`), which carries the structured `context` this catalogue
-relies on. The draft copies that schema as published since 2026-10-30:
-PascalCase `type` discriminators (`Empty`, `Field`, `Resource`, `Operation`,
-`GatewayError`, among others), `originalStatus`/`originalBody` on a forwarded
-upstream error, `{value, reason}` field errors and a required, nullable `name`
-on an `Operation` context. CSI handlers emit the `Empty`, `Field`, `Resource`
-and `Operation` contexts the catalogue assigns to each code. A field error's
-`value` is required by the published schema; when the rejected input is a
-`parameters` or `volumeContext` entry, an unknown request field or a request
-body that could not be decoded, a CSI handler sends the empty string there and
-does not quote that input in `reason` or `error`, because it may bear a
-credential. A failure record visible to organization members always carries an
-empty `value`. Choosing this envelope for the CSI handlers is a decision of
-this draft, not the convention of the backend's existing Kubernetes routes:
-their published contract declares `{code, message}` for handler and
-path-validation errors, a message form (`id`, `type`, `message`) when
-authentication, a shared access check or the owner check refuses the request
-(including a 400 for a malformed owner), and no body on some 404 and 500
-responses. Errors raised before the CSI handler may therefore keep those
-existing forms and require status-based handling. The envelope remains to be
-confirmed with the platform. The backend's organisation-scoped Kubernetes
-product route, added on 2026-12-02, publishes `ErrorResponseBody`, alongside a
-message form, for its 400, 404 and 500 responses: it has the same four members
-as `HTTPErrorBody`, a narrower context and an optional `reason` in field
-errors. The backend's proposed tenant storage volume routes answer yet another
-envelope (`code`, `context`, `error`, `requestId`). The driver reads only the
-HTTP status and `code`, so the envelope chosen does not change its behaviour,
-provided the backend keeps the catalogue's code spelling. Unknown future
-codes never imply success. HTTP 401/403 retain their authentication/authorization
-meaning. A known code with an incompatible HTTP status is `DATA_LOSS`, not a
-negative successful validation or empty list. Do not forward human server
-messages or arbitrary context into Kubernetes errors.
+code has one HTTP status, a default CSI mapping and any RPC-specific exception.
+Every error answers `ApiErrorBody` (`code`, `context`, `error`, `requestId`),
+the error body of the backend's versionless routes, copied verbatim. It covers
+the handler and what runs before it: authentication, tenant and path checks and
+body decoding. `context` is an object whose members the code fixes:
+
+- the generic `clever.core.*` codes carry `{}`, except `clever.core.not-found`,
+  which carries `kind` and `name`. Its `kind` (`tenant`, `cluster`, `volume`,
+  `snapshot`, `node` or `attachment`) selects the CSI mapping: an absent tenant
+  or cluster makes the driver unready, an absent volume is `NOT_FOUND`. A kind
+  the catalogue does not list, a path that matches no operation included, takes
+  the HTTP fallback and is never read as resource absence;
+- the CSI codes, `clever.kubernetes.csi.<reason>`, carry the field, resource or
+  operation context the catalogue names. A field context names the refused
+  member and never its value, because a `parameters` or `volumeContext` entry
+  may bear a credential; the error message does not quote it either.
+
+Codes follow the backend's grammar, `clever.<module>.<area>.<reason>`, with
+`csi` as the area, and name no internal component, vendor or library. Where the
+backend already has a generic code, the draft uses it: `clever.core.bad-request`
+for an undecodable body or path parameter, `clever.core.validation-failed` for
+a body that does not match its schema, `clever.core.payload-too-large`,
+`clever.core.too-many-requests` and `clever.core.service-unavailable`. The
+driver branches on the HTTP status, `code` and, for `clever.core.not-found`
+only, `context.kind`. Unknown future codes never imply success. HTTP 401/403
+retain their authentication/authorization meaning. A known code with an
+incompatible HTTP status is `DATA_LOSS`, not a negative successful validation
+or empty list. Do not forward human server messages or arbitrary context into
+Kubernetes errors.
 
 Malformed or inconsistent 2xx mutation bodies map to retryable `UNAVAILABLE`:
 the side effect may already exist, so retry with the same reconciliation identity
@@ -421,8 +425,9 @@ shape, read-only policy and capacity checks.
 The current controller and mocks still speak `clever-csi-v1`. Implementing this
 proposal requires a separate coordinated client/backend change:
 
-- Change paths, methods, camelCase records, enums and pagination. Preserve raw
-  identities and safely construct path segments.
+- Change paths, methods, camelCase records, enums and pagination. Move from the
+  v1 `/v4/kubernetes/organisations/{ownerId}/clusters/{clusterId}/csi` prefix to
+  the tenant path. Preserve raw identities and safely construct path segments.
 - Replace hash headers and 404-to-success handling with reconciliation and
   validated deletion outcomes. Retain token rotation and no blind retries.
 - Parse precise RFC 3339 timestamps and durable snapshot failures without
@@ -470,5 +475,6 @@ Release acceptance additionally requires:
 
 Confirm frontend idle/URL limits, handle inventory, authorization integration and
 rollout features with the platform team before freezing the first revision. Error
-namespace, handler error envelope and wait limits are decisions in this draft,
-not deployed guarantees.
+codes, error contexts and wait limits are decisions in this draft, not deployed
+guarantees; the path and the error body follow the backend's versionless
+routes.

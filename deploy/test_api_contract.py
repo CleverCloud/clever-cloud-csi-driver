@@ -66,17 +66,30 @@ def main():
     assert all(ids), "every operation must have operationId"
     assert len(ids) == len(set(ids)), "operationIds must be unique"
     catalogue = document["x-csi-error-codes"]
-    context_types = {member["properties"]["type"]["enum"][0] for member in schemas["ErrorContext"]["oneOf"]}
-    handler_context_types = {"Empty", "Field", "Resource", "Operation"}
-    assert handler_context_types <= context_types, "CSI handler context types must be ErrorContext types"
+    published = schemas["ApiErrorBody"]
+    assert published["required"] == ["code", "context", "error", "requestId"], "ApiErrorBody members"
+    assert published["properties"]["context"] == {"description": published["properties"]["context"]["description"], "type": "object"}, \
+        "ApiErrorBody.context is an open object whose members the code fixes"
+    context_schemas = {kind: f"KubernetesCsi{kind}Context" for kind in ("Empty", "Field", "Resource", "Operation")}
+    assert all(name in schemas for name in context_schemas.values()), "context schemas missing"
+    enum = set(schemas["KubernetesCsiErrorCode"]["enum"])
+    assert enum == set(catalogue), "KubernetesCsiErrorCode must list exactly the catalogue codes"
     for code, entry in catalogue.items():
+        segments = code.split(".")
+        assert segments[0] == "clever" and (segments[1] == "core" and len(segments) == 3
+            or segments[1:3] == ["kubernetes", "csi"] and len(segments) == 4), f"{code}: not clever.core.<x> or clever.kubernetes.csi.<reason>"
         context_type = entry["contextType"]
-        assert context_type in handler_context_types, f"{code}: contextType {context_type} is not a context a CSI handler emits"
+        assert context_type in context_schemas, f"{code}: contextType {context_type} names no context schema"
+        if segments[1] == "core" and code != "clever.core.not-found":
+            assert context_type == "Empty", f"{code}: a generic clever.core code carries {{}}"
+        if code == "clever.core.not-found":
+            assert context_type == "Resource" and entry.get("kinds"), "clever.core.not-found maps by kind"
+            for kind, mapping in entry["kinds"].items():
+                assert mapping.get("csiCode"), f"{code} {kind}: csiCode missing"
         example = entry.get("contextExample")
         if example is not None:
-            assert example.get("type") == context_type, f"{code}: contextExample type differs from contextType"
-            validator = ContractValidator({"$ref": f"{BASE}#/components/schemas/ErrorContext"}, registry=registry)
-            assert not list(validator.iter_errors(example)), f"{code}: contextExample is not a valid ErrorContext"
+            validator = ContractValidator({"$ref": f"{BASE}#/components/schemas/{context_schemas[context_type]}"}, registry=registry)
+            assert not list(validator.iter_errors(example)), f"{code}: contextExample does not match {context_schemas[context_type]}"
     for path, item in document["paths"].items():
         for method, operation in item.items():
             if method not in {"get", "post", "put", "patch", "delete", "head", "options", "trace"}:
